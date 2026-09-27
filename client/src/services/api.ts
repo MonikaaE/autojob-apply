@@ -64,6 +64,10 @@ export const api = {
     return res.data;
   },
 
+  clearStaleData: async (): Promise<void> => {
+    await axios.post(`${API_BASE}/pipeline/clear-stale`);
+  },
+
   getPipelineProgress: async (): Promise<PipelineProgress> => {
     const res = await axios.get(`${API_BASE}/pipeline/progress`);
     return res.data;
