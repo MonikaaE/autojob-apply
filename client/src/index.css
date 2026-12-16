@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
 @layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
   body {
     margin: 0;
     background: #f4f5f7;
@@ -8,6 +14,7 @@
     font-family: "Segoe UI", system-ui, sans-serif;
     font-size: 15px;
     line-height: 1.45;
+    overflow: hidden;
   }
 
   button,
@@ -22,11 +29,12 @@
 }
 
 .app-shell {
-  min-height: 100vh;
+  height: 100%;
   background: #f4f5f7;
   color: #1c1c1c;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .app-main {
@@ -35,19 +43,25 @@
   margin: 0 auto;
   padding: 24px 20px 40px;
   flex: 1;
+  min-height: 0;
+  overflow: auto;
+  box-sizing: border-box;
 }
 
 .site-footer {
   border-top: 1px solid #d9dee5;
   color: #5c6570;
   font-size: 12px;
-  padding: 16px 20px 24px;
+  padding: 12px 20px;
   text-align: center;
+  flex: 0 0 auto;
+  background: #f4f5f7;
 }
 
 .site-header {
   background: #fff;
   border-bottom: 1px solid #d9dee5;
+  flex: 0 0 auto;
 }
 
 .site-header-inner {
@@ -244,6 +258,331 @@
   padding-top: 6px;
 }
 
+.form-page {
+  display: grid;
+  gap: 16px;
+}
+
+.form-head,
+.card-title,
+.form-head-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.card-title {
+  align-items: flex-start;
+}
+
+.form-head h1,
+.form-card h2 {
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.form-head h1 {
+  font-size: 28px;
+  font-weight: 650;
+}
+
+.form-head p,
+.form-card > p,
+.card-title p,
+.toggle span,
+.stack small,
+.next-run,
+.cv-empty,
+.file-name {
+  margin: 4px 0 0;
+  color: #5c6570;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.form-save {
+  border: 0;
+  background: #1c1c1c;
+  color: #fff;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.form-save:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.form-saved {
+  color: #1b7f3a;
+  font-size: 13px;
+  font-weight: 650;
+  align-self: center;
+}
+
+.form-split,
+.form-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-fields {
+  gap: 12px;
+}
+
+.form-card {
+  background: #fff;
+  border: 1px solid #d9dee5;
+  border-radius: 8px;
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.form-card h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.form-card label,
+.stack {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3d4754;
+}
+
+.form-card input,
+.form-card select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #c5ccd4;
+  border-radius: 6px;
+  padding: 9px 10px;
+  background: #fff;
+  color: #1c1c1c;
+  font-weight: 400;
+}
+
+.form-card input:focus,
+.form-card select:focus {
+  outline: 2px solid #d6e4fb;
+  border-color: #0b57d0;
+}
+
+.field-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.term-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.form-card input[type="range"] {
+  accent-color: #1c1c1c;
+  padding: 0;
+  border: 0;
+  height: 22px;
+}
+
+.chip-entry {
+  display: flex;
+  gap: 8px;
+}
+
+.chip-entry button,
+.chip button {
+  border: 1px solid #c5ccd4;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #1c1c1c;
+}
+
+.chip-entry button {
+  padding: 0 12px;
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f3f6fb;
+  color: #1c1c1c;
+  border-radius: 999px;
+  padding: 4px 8px 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chip button {
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  line-height: 1;
+  color: #5c6570;
+}
+
+.toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: #f7f8fa;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.toggle strong {
+  display: block;
+  font-size: 14px;
+}
+
+.switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  width: 40px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.switch > span {
+  position: absolute;
+  inset: 0;
+  background: #d5dbe3;
+  border-radius: 99px;
+  pointer-events: none;
+  transition: background 0.18s ease;
+}
+
+.switch > span::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 2px;
+  top: 2px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.18);
+  transition: transform 0.18s ease;
+}
+
+.switch input:checked + span {
+  background: #1c1c1c;
+}
+
+.switch input:checked + span::before {
+  transform: translateX(18px);
+}
+
+.key-field {
+  max-width: 420px;
+}
+
+.cv-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.cv-drop {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  text-align: center;
+  border: 1px dashed #c5ccd4;
+  border-radius: 8px;
+  padding: 22px 12px;
+  cursor: pointer;
+  background: #fafbfc;
+}
+
+.cv-drop:hover {
+  border-color: #0b57d0;
+  background: #f4f8fd;
+}
+
+.cv-drop input {
+  display: none;
+}
+
+.cv-drop strong {
+  font-size: 14px;
+}
+
+.cv-drop span,
+.cv-summary {
+  color: #5c6570;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.cv-summary {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.role-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.role-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid #e6e9ee;
+}
+
+.role-list strong,
+.role-list span,
+.role-list time {
+  display: block;
+}
+
+.role-list span,
+.role-list time {
+  color: #5c6570;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.role-list time {
+  white-space: nowrap;
+}
+
 @media (max-width: 720px) {
   .site-header-inner,
   .jobs-head,
@@ -258,5 +597,17 @@
 
   .jobs-tools input {
     width: 100%;
+  }
+
+  .form-split,
+  .form-fields,
+  .cv-layout,
+  .term-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
   }
 }
