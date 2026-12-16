@@ -2,19 +2,48 @@ import sqlite3 from 'sqlite3';
 import { open, Database } from 'sqlite';
 import path from 'path';
 import fs from 'fs';
+import os from 'os';
 
 let dbInstance: Database | null = null;
+
+function resolveDbDir(): string {
+  const preferred = path.resolve(__dirname, '../../data');
+  const preferredDb = path.join(preferred, 'autoapply.db');
+  const fallback = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'AutoApply', 'data');
+  const canUsePreferred = (() => {
+    try {
+      fs.mkdirSync(preferred, { recursive: true });
+      if (fs.existsSync(preferredDb)) {
+        const handle = fs.openSync(preferredDb, 'r+');
+        fs.closeSync(handle);
+        return true;
+      }
+      const probe = path.join(preferred, '.write-probe');
+      fs.writeFileSync(probe, 'ok');
+      fs.unlinkSync(probe);
+      return true;
+    } catch {
+      return false;
+    }
+  })();
+
+  if (canUsePreferred) return preferred;
+
+  fs.mkdirSync(fallback, { recursive: true });
+  const targetDb = path.join(fallback, 'autoapply.db');
+  if (fs.existsSync(preferredDb) && !fs.existsSync(targetDb)) {
+    fs.copyFileSync(preferredDb, targetDb);
+  }
+  console.log(`[Database] Project database is read-only. Using ${fallback}`);
+  return fallback;
+}
 
 export async function getDb(): Promise<Database> {
   if (dbInstance) {
     return dbInstance;
   }
 
-  const dbDir = path.resolve(__dirname, '../../data');
-  if (!fs.existsSync(dbDir)) {
-    fs.mkdirSync(dbDir, { recursive: true });
-  }
-
+  const dbDir = resolveDbDir();
   const dbPath = path.join(dbDir, 'autoapply.db');
 
   dbInstance = await open({

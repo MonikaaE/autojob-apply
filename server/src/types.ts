@@ -62,7 +62,7 @@ export interface MasterCV {
   updatedAt: string;
 }
 
-export type JobSource = 'LinkedIn' | 'Indeed' | 'Bayt' | 'Naukrigulf' | 'Mock';
+export type JobSource = 'LinkedIn' | 'Indeed' | 'Bayt' | 'Naukrigulf' | 'Remote DXB' | 'Mock';
 export type ApplicationMethod = 'easy_apply' | 'external_form' | 'direct_link';
 
 export interface JobListing {

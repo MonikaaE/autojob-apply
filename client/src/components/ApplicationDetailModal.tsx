@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { X, ExternalLink, Download, CheckCircle2, AlertTriangle, Building, MapPin, Calendar, FileText, Sparkles, Edit3, Save, Send, Eye } from 'lucide-react';
 import type { ApplicationLog } from '@shared/types';
 import { api } from '../services/api';
@@ -307,7 +307,7 @@ export const ApplicationDetailModal: React.FC<ApplicationDetailModalProps> = ({
               rel="noreferrer"
               className="flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition"
             >
-              <ExternalLink className="w-3.5 h-3.5" /> Open Job Portal
+              <ExternalLink className="w-3.5 h-3.5" /> View & apply
             </a>
           )}
 
@@ -318,7 +318,7 @@ export const ApplicationDetailModal: React.FC<ApplicationDetailModalProps> = ({
                 disabled={isAutoApplying}
                 className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-lg transition shadow-lg shadow-emerald-600/20"
               >
-                <Send className="w-3.5 h-3.5" /> {isAutoApplying ? 'Submitting...' : '🚀 Execute Auto-Apply Now'}
+                <Send className="w-3.5 h-3.5" /> {isAutoApplying ? 'Applying…' : 'Auto apply'}
               </button>
             )}
             <button
@@ -334,3 +334,4 @@ export const ApplicationDetailModal: React.FC<ApplicationDetailModalProps> = ({
     </div>
   );
 };
+

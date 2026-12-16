@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Dashboard } from './components/Dashboard';
 import { ProfileView } from './components/ProfileView';
@@ -13,12 +13,6 @@ export function App() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [masterCv, setMasterCv] = useState<any>(null);
   const [logs, setLogs] = useState<ApplicationLog[]>([]);
-  const [stats, setStats] = useState({
-    totalFoundToday: 0,
-    matchedCount: 0,
-    appliedCount: 0,
-    needsActionCount: 0
-  });
   const [selectedLog, setSelectedLog] = useState<ApplicationLog | null>(null);
   const [pipelineProgress, setPipelineProgress] = useState<PipelineProgress>({
     stage: 'idle',
@@ -73,7 +67,6 @@ export function App() {
     try {
       const data = await api.getApplications();
       setLogs(data.logs);
-      setStats(data.stats);
     } catch (err) {
       console.error('Failed to load applications:', err);
     }
@@ -100,17 +93,14 @@ export function App() {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
-        <div className="flex items-center gap-3">
-          <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-          <span className="text-sm font-medium text-slate-400">Loading AutoApply System...</span>
-        </div>
+      <div className="app-shell" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <span>Loading jobs…</span>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
+    <div className="app-shell">
       
       {/* Top Navigation */}
       <Navbar
@@ -122,11 +112,10 @@ export function App() {
       />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="app-main">
         {activeTab === 'dashboard' && (
           <Dashboard
             logs={logs}
-            stats={stats}
             onSelectLog={(log) => setSelectedLog(log)}
             onRefresh={loadApplications}
           />
@@ -167,14 +156,12 @@ export function App() {
       )}
 
       {/* Footer */}
-      <footer className="border-t border-slate-900 py-6 text-center text-xs text-slate-500 bg-slate-950">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>AutoApply Engine • Dubai GST (UTC+4) • Daily Auto-Run 5:00 - 8:00 AM</span>
-          <span className="text-slate-600">Built with React, Express, Playwright, Node-Cron & Claude AI</span>
-        </div>
+      <footer className="site-footer">
+        <span>Listings come from the job boards. Dates and employers are theirs.</span>
       </footer>
 
     </div>
   );
 }
 export default App;
+

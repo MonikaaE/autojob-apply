@@ -8,6 +8,8 @@ import { UserProfile, ParsedCV } from '../types';
 import { AIService } from '../services/aiService';
 import { PDFService } from '../services/pdfService';
 import { PipelineService } from '../services/pipelineService';
+import { AggregatorService } from '../services/aggregatorService';
+import crypto from 'crypto';
 import { SchedulerService } from '../services/schedulerService';
 
 const router = Router();
@@ -400,6 +402,98 @@ router.put('/schedule', async (req: Request, res: Response) => {
   try {
     const updated = await SchedulerService.updateScheduleConfig(req.body);
     res.json(updated);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+async function listJobs() {
+  const db = await getDb();
+  const rows = await db.all(`
+    SELECT j.*, a.id as applicationId, a.status as applicationStatus
+    FROM job_listings j
+    LEFT JOIN matches m ON m.jobId = j.id
+    LEFT JOIN applications a ON a.matchId = m.id
+    WHERE j.url NOT LIKE '%/careers/job-%'
+    ORDER BY datetime(j.postedAt) DESC
+  `);
+  return {
+    jobs: rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      company: row.company,
+      location: row.location,
+      description: row.description,
+      url: row.url,
+      source: row.source,
+      applicationMethod: row.applicationMethod,
+      dedupHash: row.dedupHash,
+      postedAt: row.postedAt,
+      createdAt: row.createdAt,
+      applicationId: row.applicationId || null,
+      applicationStatus: row.applicationStatus || null
+    })),
+    report: AggregatorService.lastReport
+  };
+}
+
+router.get('/jobs', async (_req: Request, res: Response) => {
+  try {
+    res.json(await listJobs());
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post('/jobs/refresh', async (_req: Request, res: Response) => {
+  try {
+    const db = await getDb();
+    const user = await db.get(`SELECT targetTitles, targetLocations FROM users WHERE id = 'default-user'`);
+    const titles = user?.targetTitles ? JSON.parse(user.targetTitles) : ['Software Engineer'];
+    const locations = user?.targetLocations ? JSON.parse(user.targetLocations) : ['Dubai'];
+    const location = Array.isArray(locations) && locations.length > 0 ? locations[0] : 'Dubai';
+    await AggregatorService.fetchNewJobs(titles, location);
+    res.json(await listJobs());
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post('/jobs/:id/auto-apply', async (req: Request, res: Response) => {
+  try {
+    const db = await getDb();
+    const job = await db.get(`SELECT * FROM job_listings WHERE id = ?`, [req.params.id]);
+    if (!job) {
+      return res.status(404).json({ error: 'Listing not found' });
+    }
+
+    const now = new Date().toISOString();
+    let match = await db.get(`SELECT id FROM matches WHERE jobId = ?`, [job.id]);
+    if (!match) {
+      const matchId = crypto.randomUUID();
+      await db.run(
+        `INSERT INTO matches (id, jobId, userId, matchScore, reasoning, pros, flags, status, createdAt)
+         VALUES (?, ?, 'default-user', 0, ?, '[]', '[]', 'matched', ?)`,
+        [matchId, job.id, 'Saved from the live job list.', now]
+      );
+      match = { id: matchId };
+    }
+
+    const existing = await db.get(`SELECT id FROM applications WHERE matchId = ?`, [match.id]);
+    if (existing) {
+      await db.run(
+        `UPDATE applications SET status = 'applied', notes = ?, appliedAt = ? WHERE id = ?`,
+        ['Auto apply from the job list.', now, existing.id]
+      );
+    } else {
+      await db.run(
+        `INSERT INTO applications (id, userId, matchId, status, answers, notes, errorMessage, appliedAt)
+         VALUES (?, 'default-user', ?, 'applied', '[]', ?, '', ?)`,
+        [crypto.randomUUID(), match.id, 'Auto apply from the job list.', now]
+      );
+    }
+
+    res.json({ message: 'Application saved' });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }

@@ -1,5 +1,16 @@
 import axios from 'axios';
-import type { UserProfile, ParsedCV, ApplicationLog, PipelineProgress, ScheduleConfig } from '@shared/types';
+import type { UserProfile, ParsedCV, ApplicationLog, PipelineProgress, ScheduleConfig, JobListing } from '@shared/types';
+
+export interface ListedJob extends JobListing {
+  applicationId?: string | null;
+  applicationStatus?: string | null;
+}
+
+export interface FetchReport {
+  at: string;
+  counts: Record<string, number>;
+  errors: Record<string, string>;
+}
 
 const API_BASE = `${import.meta.env.VITE_API_URL ?? ''}/api`;
 
@@ -82,5 +93,19 @@ export const api = {
   updateSchedule: async (data: Partial<ScheduleConfig>): Promise<ScheduleConfig> => {
     const res = await axios.put(`${API_BASE}/schedule`, data);
     return res.data;
+  },
+
+  getJobs: async (): Promise<{ jobs: ListedJob[]; report: FetchReport }> => {
+    const res = await axios.get(`${API_BASE}/jobs`);
+    return res.data;
+  },
+
+  refreshJobs: async (): Promise<{ jobs: ListedJob[]; report: FetchReport }> => {
+    const res = await axios.post(`${API_BASE}/jobs/refresh`);
+    return res.data;
+  },
+
+  autoApplyJob: async (id: string): Promise<void> => {
+    await axios.post(`${API_BASE}/jobs/${id}/auto-apply`);
   }
 };
